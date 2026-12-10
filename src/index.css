@@ -1,0 +1,251 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --header-h: 5.5rem;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+    -webkit-text-size-adjust: 100%;
+    /* evita que elementos decorativos alarguem a página no celular (zoom-out) */
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-ink font-sans text-bone antialiased;
+    font-size: 16px;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  /* iPhone: garante que nada decorativo alargue a página (rolagem lateral) */
+  main,
+  footer {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  em {
+    font-style: italic;
+  }
+  ::selection {
+    background: #347f7c;
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid #bfd8cf;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .section-light :focus-visible {
+    outline-color: #155e60;
+  }
+}
+
+@layer components {
+  /* Gutter lateral que respeita a área segura em celulares */
+  .gutter {
+    padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 768px) {
+    .gutter {
+      padding-left: max(2rem, env(safe-area-inset-left, 0px));
+      padding-right: max(2rem, env(safe-area-inset-right, 0px));
+    }
+  }
+  .eyebrow {
+    @apply text-[0.72rem] font-semibold uppercase tracking-[0.2em];
+  }
+  .section-light {
+    @apply bg-bone text-ink;
+  }
+  .skip-link {
+    @apply fixed left-4 top-4 z-50 -translate-y-24 rounded-full bg-pine px-5 py-3 text-sm font-semibold text-white transition-transform focus:translate-y-0;
+  }
+  .nav-link {
+    position: relative;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: #bfd8cf;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+  .carousel-btn {
+    @apply grid h-12 w-12 place-items-center rounded-full border border-white/15 text-bone transition hover:border-sage hover:bg-white/[0.04] active:scale-95;
+  }
+  .testimonial-card {
+    @apply flex w-[82%] shrink-0 snap-start flex-col rounded-[4px] border border-white/[0.08] bg-deep p-5 sm:min-h-[20rem] sm:w-[24rem] sm:p-8;
+  }
+  .footer-link {
+    @apply inline-flex min-h-8 items-center gap-2 text-mist transition-colors hover:text-bone;
+  }
+  .field {
+    @apply w-full rounded-[4px] border border-white/15 bg-ink/50 px-4 py-3 text-[0.95rem] text-bone placeholder:text-mist/80 transition focus:border-sage focus:outline-none focus-visible:outline-none focus:ring-2 focus:ring-sage/30;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-[#f3b7a8];
+  }
+  .choice span {
+    @apply flex min-h-11 cursor-pointer items-center justify-center rounded-[4px] border border-white/15 px-2 text-center text-sm text-bone/85 transition hover:border-sage/60;
+  }
+  .choice input:checked + span {
+    @apply border-sage bg-sage text-ink;
+  }
+  .choice input:focus-visible + span {
+    outline: 2px solid #bfd8cf;
+    outline-offset: 2px;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .marquee-mask {
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+}
+
+/* Animações discretas. O estado de repouso é sempre visível. */
+@media (prefers-reduced-motion: no-preference) {
+  /* o hero entra logo depois da abertura (#intro) */
+  .hero-in {
+    animation: rise 0.9s 1.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-in-late {
+    animation: rise 1s 1.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .float-badge {
+    animation: drift 7s ease-in-out infinite;
+  }
+  .float-badge:nth-child(2) {
+    animation-delay: -2.3s;
+  }
+  .float-badge:nth-child(3) {
+    animation-delay: -4.6s;
+  }
+  .panel-in {
+    animation: fade 0.45s ease both;
+  }
+  /* Entrada ao rolar, apenas em navegadores com scroll-driven animations */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* Abertura do site: logo, linha de equilíbrio e cortina subindo. Só CSS, sem atrasar o carregamento. */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(21, 94, 96, 0.35), transparent 60%),
+    #101719;
+  pointer-events: none;
+  animation: intro-out 0.85s 1.25s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.intro-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: intro-lift 0.85s 1.25s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+.intro-logo {
+  width: min(15rem, 62vw);
+  height: auto;
+  opacity: 0;
+  animation: intro-logo 0.9s 0.1s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+.intro-wave {
+  width: min(11rem, 46vw);
+  margin-top: 1.1rem;
+  color: #347f7c;
+}
+.intro-wave path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: intro-draw 0.9s 0.35s ease-out forwards;
+}
+.intro-tag {
+  margin-top: 0.9rem;
+  font: 600 0.68rem/1 Manrope, system-ui, sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #bfd8cf;
+  opacity: 0;
+  animation: intro-tag 0.7s 0.6s ease forwards;
+}
+@keyframes intro-logo {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-tag {
+  from { opacity: 0; letter-spacing: 0.5em; }
+  to { opacity: 0.85; letter-spacing: 0.32em; }
+}
+@keyframes intro-out {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 0 100% 0); visibility: hidden; }
+}
+@keyframes intro-lift {
+  to { transform: translateY(-40px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intro { display: none; }
+}
